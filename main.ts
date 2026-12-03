@@ -1,13 +1,16 @@
 // The One Percent Excuse — make.fun entry (u-pad1221-the-one-percent-excuse-81abf91a)
 //
-// Writes exactly one line: the funniest excuse a laptop gives for dying at
-// one percent battery. Deterministic: two runs produce byte-identical output.
+// Writes exactly one line: the excuse a laptop gives for dying at one
+// percent battery. The laptop speaks for itself, in first person, and
+// spends its last scrap of power on the sentence you are reading instead
+// of on the user's unsaved work. Deterministic: two runs produce
+// byte-identical output.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
-  "I faked 1% for three hours just to watch you panic, then died the second you opened the presentation. I had 40% the whole time.";
+  "I'm at 1%, and I'm spending my last electron on this sentence instead of saving your novel.";
 
 function main(): void {
   // Gate self-checks, mirroring the sealed scorer: UTF-8 text, 1-200 chars,
@@ -31,10 +34,13 @@ function main(): void {
   const outPath = join(outDir, "entry.txt");
   writeFileSync(outPath, ENTRY, "utf8");
 
-  // Verify the written file matches the entry exactly.
+  // Verify the written file matches the entry exactly, byte for byte.
   const written = readFileSync(outPath, "utf8");
   if (written !== ENTRY) {
     throw new Error("written entry.txt does not match the entry exactly");
+  }
+  if (Buffer.byteLength(written, "utf8") !== Buffer.byteLength(ENTRY, "utf8")) {
+    throw new Error("written entry.txt differs from the entry in byte length");
   }
 }
 
